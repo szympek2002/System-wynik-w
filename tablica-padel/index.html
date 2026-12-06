@@ -151,13 +151,15 @@ html.obs #wu{background:transparent!important}
 .btn.big2{width:100%;min-height:64px;font:italic 800 22px/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
 .mi{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);text-decoration:none;margin-top:10px}.mi b{display:block;font:italic 800 20px/1.1 'Barlow Condensed',sans-serif;text-transform:uppercase}.mi small{color:var(--mute)}
 .mi:hover{border-color:var(--ball)}
-.mrow{display:flex;gap:8px;align-items:stretch;margin-top:10px}.mrow .mi{flex:1;margin-top:0}.btn.del{min-height:auto}
+.mrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.mrow .mi{flex:1 1 100%;margin-top:0}.mrow .btn{flex:1 1 0}.mrow .btn.del{flex:0 0 auto}
 .dcf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;padding:12px;border-radius:10px;border:1px solid var(--red);font-size:14px}.dcf[hidden]{display:none}.dcf span{flex:1 1 100%}
 .mute{color:var(--mute)}
 .row2{display:flex;gap:10px;flex-wrap:wrap}.row2 input{flex:1 1 240px}
 .lk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}.lk span{flex:1 1 100%;font-weight:600}.lk small{display:block;font-weight:400;color:var(--mute)}
 .lk.priv span{color:var(--ball)}
 .btn.sm{min-height:40px;padding:0 12px;font-size:14px}
+.btn.live.on{background:var(--red);border-color:var(--red);color:#fff}
+.onair{margin:0 0 6px;color:var(--mute)}.onair b{color:var(--ink)}
 .hint{font-size:14px;color:var(--mute);margin:10px 0 0}
 #homenote:empty{display:none}
 </style></head><body class="home">
@@ -177,6 +179,7 @@ html.obs #wu{background:transparent!important}
 <div class="tools">
 <button class="btn" type="button" id="undo">Cofnij ostatnią akcję</button>
 <button class="btn" type="button" id="swap">Zmień serwującego</button>
+<button class="btn live" type="button" id="golive">Pokaż na transmisji (LIVE)</button>
 <button class="btn" type="button" id="newm">Nowy mecz</button>
 </div>
 <div id="cfm" hidden><span>Wyzerować wynik i zacząć nowy mecz? Nazwy zostaną.</span><button class="btn dng" type="button" id="yes">Tak, nowy mecz</button><button class="btn" type="button" id="no">Anuluj</button></div>
@@ -196,8 +199,8 @@ html.obs #wu{background:transparent!important}
 <div class="tools"><button class="btn pri" type="submit">Zapisz ustawienia</button></div>
 </form>
 
-<section class="box links"><h2>Linki do tej tablicy</h2>
-<p class="hint" style="margin-top:0">Linki zostają te same przy każdym nowym meczu – w OBS i na telewizorze ustawiasz je raz. Wersja „dla OBS” ma przezroczyste tło.</p>
+<section class="box links"><h2>Linki tylko do tej tablicy</h2>
+<p class="hint" style="margin-top:0">Do OBS lepiej użyj stałych linków z sekcji <b>Transmisja</b> na ekranie startowym – same przełączają się na mecz oznaczony jako LIVE. Poniższe linki pokazują zawsze tę jedną tablicę.</p>
 <div id="lks"></div>
 <p class="hint"><a href="./" style="color:var(--ball)">← Wszystkie tablice</a></p>
 </section>
@@ -206,9 +209,10 @@ html.obs #wu{background:transparent!important}
 <h1 class="hh"><svg aria-hidden="true"><use href="#dots"/></svg>Tablica <span>wyników</span></h1>
 <p class="lead">Tablica wyników padla z panelem sędziego i statystykami. Wynik synchronizuje się na żywo między telefonem sędziego, telewizorem i OBS.</p>
 <button class="btn pri big2" type="button" id="create">Utwórz nową tablicę</button>
-<p class="hint">Najlepiej jedna tablica na kort – kolejne mecze zaczynasz w panelu sędziego przyciskiem „Nowy mecz”, a linki się nie zmieniają.</p>
+<p class="hint">Możesz założyć tablicę dla każdego meczu. Na transmisję wybierasz mecz przyciskiem „Ustaw LIVE” – stałe linki w OBS przełączą się same.</p>
 <p class="note" id="homenote"></p>
 <section class="box"><h2>Twoje tablice</h2><div id="mlist"></div></section>
+<section class="box"><h2>Transmisja – stałe linki</h2><div id="chbox"></div></section>
 <section class="box"><h2>Masz link?</h2>
 <form id="pasteform" class="row2"><input type="text" id="paste" placeholder="Wklej link do tablicy albo panelu sędziego" aria-label="Link do tablicy"><button class="btn pri" type="submit">Otwórz</button></form>
 <p class="hint">Na iPhonie zainstalowana aplikacja nie widzi tablic z Safari – wklej tu link sędziego raz, a tablica zostanie zapamiętana.</p></section>
@@ -225,7 +229,7 @@ const fresh=o=>({title:o?.title??'Turniej InterPadel · Kort 1',round:o?.round??
 let st=fresh(),hist=[],canW=false,ready=false,filled=false,prevPt=['',''];
 const P=()=>new URLSearchParams(location.hash.slice(1));
 const SETV={set1:0,set2:1,set3:2};
-const view=()=>{const q=P();if(!q.get('m'))return'home';const v=q.get('v')||'tv';return v==='sedzia'?'ref':v==='rozgrzewka'?'wu':(v in SETV||v==='statystyki')?'stats':'tv'};
+const view=()=>{const q=P();if(!q.get('m')&&!q.get('c'))return'home';const v=q.get('v')||'tv';return v==='sedzia'?'ref':v==='rozgrzewka'?'wu':(v in SETV||v==='statystyki')?'stats':'tv'};
 const setIdx=()=>SETV[P().get('v')]??null;
 const cur=s=>s.sets[s.sets.length-1];
 const mode=s=>{if(s.stb&&s.sets.length===3)return'stb';const c=cur(s);return c.g[0]===6&&c.g[1]===6?'tb':'n'};
@@ -413,18 +417,27 @@ function Conn(url,topic,onMsg,onUp){
   }
   open();return c;
 }
-let M=null,pubKey=null,privKey=null,conns=[],lastSeq=0,lastMsg='',pubChain=Promise.resolve();
+let M=null,pubKey=null,privKey=null,conns=[],lastSeq=0,lastMsg='',pubChain=Promise.resolve(),gen=0;
 const LSK=()=>'ip-m-'+M;
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const matches=()=>lsGet('ip-matches')||[];
 function remember(e){const l=matches().filter(x=>x.m!==e.m);l.unshift(e);lsSet('ip-matches',l.slice(0,30))}
-function connState(){const n=conns.filter(c=>c.up).length,el=$('#conn');el.textContent=n?`Połączono (${n}/${conns.length} serwerów)`:'Łączenie z serwerem…';el.classList.toggle('ok',n>0)}
-async function onMsg(txt){
-  let m;try{m=JSON.parse(txt)}catch(e){return}
-  if(!m||typeof m.s!=='string'||typeof m.g!=='string'||!(m.q>lastSeq))return;
-  let ok=false;try{ok=await crypto.subtle.verify(SIG,pubKey,b64d(m.g),te.encode(m.q+'|'+m.s))}catch(e){}
-  if(!ok||!(m.q>lastSeq))return;
+const BROKERS=()=>P().get('br')?P().get('br').split(','):(lsGet('ip-br')||DEF_BROKERS);
+const okId=v=>/^[A-Za-z0-9_-]{6,40}$/.test(v||'');
+const impPub=p=>crypto.subtle.importKey('raw',b64d(p),ALG,false,['verify']);
+const impPriv=k=>crypto.subtle.importKey('pkcs8',b64d(k),ALG,false,['sign']);
+async function verifyMsg(txt,key,minSeq){
+  let m;try{m=JSON.parse(txt)}catch(e){return null}
+  if(!m||typeof m.s!=='string'||typeof m.g!=='string'||!(m.q>minSeq))return null;
+  let ok=false;try{ok=await crypto.subtle.verify(SIG,key,b64d(m.g),te.encode(m.q+'|'+m.s))}catch(e){}
+  return ok?m:null;
+}
+async function signMsg(key,q,s){return JSON.stringify({q,s,g:b64e(await crypto.subtle.sign(SIG,key,te.encode(q+'|'+s)))})}
+function connState(){const el=$('#conn');if(!el)return;const n=conns.filter(c=>c.up).length;el.textContent=n?`Połączono (${n}/${conns.length} serwerów)`:'Łączenie z serwerem…';el.classList.toggle('ok',n>0)}
+async function onMsg(txt,g){
+  const m=await verifyMsg(txt,pubKey,lastSeq);
+  if(!m||g!==gen||!(m.q>lastSeq))return;
   let ns;try{ns=JSON.parse(m.s)}catch(e){return}
   lastSeq=m.q;lastMsg=txt;st=ns;
   if(privKey)lsSet(LSK(),{st,hist,q:lastSeq});
@@ -434,32 +447,76 @@ function becomeReady(){if(ready)return;ready=true;canW=!!privKey;note('');render
 function publish(){
   if(!privKey)return;
   pubChain=pubChain.then(async()=>{
-    const q=Math.max(lastSeq+1,Date.now());lastSeq=q;const s=JSON.stringify(st);
-    const g=b64e(await crypto.subtle.sign(SIG,privKey,te.encode(q+'|'+s)));
-    lastMsg=JSON.stringify({q,s,g});conns.forEach(c=>c.pub(lastMsg));
+    const q=Math.max(lastSeq+1,Date.now());lastSeq=q;
+    lastMsg=await signMsg(privKey,q,JSON.stringify(st));conns.forEach(c=>c.pub(lastMsg));
     lsSet(LSK(),{st,hist:hist.slice(-60),q});
     if(!conns.some(c=>c.up))note('Brak połączenia z serwerem – wynik zapisany w telefonie, wyślę go po odzyskaniu połączenia.');else $('#refnote').textContent='';
   }).catch(e=>note('Błąd wysyłania: '+(e&&e.message||e)));
 }
-async function startMatch(){
-  const q=P();M=q.get('m');const p=q.get('p'),k=q.get('k');
-  if(!/^[A-Za-z0-9_-]{6,40}$/.test(M||'')||!p){note('Ten link jest niepełny. Poproś o nowy link do tablicy.');return}
-  if(!window.crypto||!crypto.subtle){note('Ta przeglądarka nie obsługuje bezpiecznych połączeń. Otwórz stronę przez https.');return}
-  try{pubKey=await crypto.subtle.importKey('raw',b64d(p),ALG,false,['verify'])}catch(e){note('Ten link jest uszkodzony.');return}
-  if(k&&view()==='ref'){try{privKey=await crypto.subtle.importKey('pkcs8',b64d(k),ALG,false,['sign'])}catch(e){note('Klucz sędziego w linku jest uszkodzony.');return}}
-  if(view()==='ref'&&!privKey){note('To jest link tylko do oglądania. Do sędziowania potrzebny jest prywatny link sędziego.')}
+setInterval(()=>{if(privKey&&ready&&lastMsg)conns.forEach(c=>c.pub(lastMsg))},20000);
+async function openMatch(m,p,k){
+  const g=++gen;conns.forEach(c=>c.close());conns=[];
+  M=m;lastSeq=0;lastMsg='';ready=false;canW=false;st=fresh();hist=[];privKey=null;prevPt=['',''];filled=false;render();
+  try{pubKey=await impPub(p)}catch(e){note('Ten link jest uszkodzony.');return}
+  if(k){try{privKey=await impPriv(k)}catch(e){note('Klucz sędziego w linku jest uszkodzony.');return}}
+  if(g!==gen)return;
   if(privKey){
     const loc=lsGet(LSK());
     if(loc&&loc.st){st=loc.st;hist=Array.isArray(loc.hist)?loc.hist:[];lastSeq=loc.q||0;becomeReady()}
-    remember({m:M,p,k,t:Date.now()});
+    remember({m,p,k,t:Date.now()});
   }
-  const brokers=q.get('br')?q.get('br').split(','):DEF_BROKERS;
-  const topic='interpadel-tablica/v1/'+M;
-  conns=brokers.map(u=>Conn(u,topic,onMsg,()=>{connState();if(privKey&&ready&&lastMsg){conns.forEach(c=>c.pub(lastMsg))}}));
+  const topic='interpadel-tablica/v1/'+m;
+  conns=BROKERS().map(u=>Conn(u,topic,t=>onMsg(t,g),()=>{connState();if(privKey&&ready&&lastMsg)conns.forEach(c=>c.pub(lastMsg))}));
   connState();
-  note(privKey?'Łączenie z serwerem wyników…':'Łączenie z serwerem wyników…');
-  setTimeout(()=>{if(!ready){if(privKey){becomeReady();publish()}else note(conns.some(c=>c.up)?'Czekam na wynik od sędziego…':'Brak połączenia z serwerem wyników. Sprawdź internet.')}},privKey?4000:8000);
-  setInterval(()=>{if(privKey&&ready&&lastMsg)conns.forEach(c=>c.pub(lastMsg))},20000);
+  if(!ready)note('Łączenie z serwerem wyników…');
+  setTimeout(()=>{if(g!==gen||ready)return;if(privKey){becomeReady();publish()}else note(conns.some(c=>c.up)?'Czekam na wynik od sędziego…':'Brak połączenia z serwerem wyników. Sprawdź internet.')},privKey?4000:8000);
+}
+async function startMatch(){
+  const q=P(),m=q.get('m'),p=q.get('p'),k=q.get('k');
+  if(!okId(m)||!p){note('Ten link jest niepełny. Poproś o nowy link do tablicy.');return}
+  if(!window.crypto||!crypto.subtle){note('Ta przeglądarka nie obsługuje bezpiecznych połączeń. Otwórz stronę przez https.');return}
+  if(view()==='ref'&&!k)note('To jest link tylko do oglądania. Do sędziowania potrzebny jest prywatny link sędziego.');
+  openMatch(m,p,view()==='ref'?k:null);
+}
+
+/* ---------- kanał transmisji: stałe linki, mecz LIVE wybierany w aplikacji ---------- */
+const CH=()=>lsGet('ip-ch');
+const chTopic=c=>'interpadel-kanal/v1/'+c;
+let chConns=[],chSeq=0,chLastMsg='',chKey=null,chPub=null,chLive=null;
+async function createChannel(){
+  const kp=await crypto.subtle.generateKey(ALG,true,['sign','verify']);
+  const a=new Uint8Array(12);crypto.getRandomValues(a);
+  const ch={c:b64e(a),p:b64e(await crypto.subtle.exportKey('raw',kp.publicKey)),k:b64e(await crypto.subtle.exportKey('pkcs8',kp.privateKey))};
+  lsSet('ip-ch',ch);return ch;
+}
+// urządzenie realizatora: trzyma kanał i ustawia mecz LIVE
+async function chOpenControl(){
+  const ch=CH();if(!ch||chKey)return;
+  chKey=await impPriv(ch.k);chPub=await impPub(ch.p);
+  const saved=lsGet('ip-ch-live');if(saved){chSeq=saved.q||0;chLastMsg=saved.msg||'';chLive=saved.m||null}
+  chConns=BROKERS().map(u=>Conn(u,chTopic(ch.c),async t=>{const m=await verifyMsg(t,chPub,chSeq);if(!m)return;chSeq=m.q;chLastMsg=t;try{chLive=JSON.parse(m.s).m}catch(e){}lsSet('ip-ch-live',{q:chSeq,msg:t,m:chLive});liveUI()},()=>{if(chLastMsg)chConns.forEach(c=>c.pub(chLastMsg))}));
+  setInterval(()=>{if(chLastMsg)chConns.forEach(c=>c.pub(chLastMsg))},30000);
+}
+async function setLive(m,p){
+  let ch=CH();if(!ch)ch=await createChannel();
+  await chOpenControl();
+  const q=Math.max(chSeq+1,Date.now());chSeq=q;chLive=m;
+  chLastMsg=await signMsg(chKey,q,JSON.stringify({m,p}));
+  lsSet('ip-ch-live',{q,msg:chLastMsg,m});
+  chConns.forEach(c=>c.pub(chLastMsg));liveUI();
+}
+function chLink(v,obs){const ch=CH(),o={c:ch.c,cp:ch.p,v};if(obs)o.obs='1';return BASE+'#'+new URLSearchParams(o)}
+// ekran z kanału: słucha, który mecz jest LIVE, i przełącza się sam
+async function startChannel(){
+  const q=P(),c=q.get('c'),cp=q.get('cp');
+  if(!okId(c)||!cp){note('Ten link jest niepełny.');return}
+  if(!window.crypto||!crypto.subtle){note('Ta przeglądarka nie obsługuje bezpiecznych połączeń. Otwórz stronę przez https.');return}
+  let key;try{key=await impPub(cp)}catch(e){note('Ten link jest uszkodzony.');return}
+  let seq=0,curM=null;
+  note('Łączenie z serwerem wyników…');
+  const cs=BROKERS().map(u=>Conn(u,chTopic(c),async t=>{const m=await verifyMsg(t,key,seq);if(!m)return;seq=m.q;let d;try{d=JSON.parse(m.s)}catch(e){return}
+    if(d.m&&d.p&&d.m!==curM&&okId(d.m)){curM=d.m;openMatch(d.m,d.p,null)}},()=>{}));
+  setTimeout(()=>{if(!curM)note(cs.some(x=>x.up)?'Na tym kanale nie ma jeszcze meczu na żywo. Ustaw mecz LIVE w aplikacji.':'Brak połączenia z serwerem wyników. Sprawdź internet.')},8000);
 }
 
 /* ---------- akcje sędziego ---------- */
@@ -497,17 +554,36 @@ async function createMatch(){
 }
 function renderHome(){
   const l=matches();
-  $('#mlist').innerHTML=l.length?l.map(e=>{const s=lsGet('ip-m-'+e.m)?.st;const nm=s?`${esc(name(s,0))} – ${esc(name(s,1))}`:'Nowa tablica';const sub=s?esc(s.title||''):'';return`<div class="mrow"><a class="mi" href="#${new URLSearchParams({m:e.m,p:e.p,k:e.k,v:'sedzia'})}"><b>${nm}</b><small>${sub}</small></a><button class="btn sm del" type="button" data-del="${esc(e.m)}" aria-label="Usuń tablicę">Usuń</button></div><div class="dcf" data-cf="${esc(e.m)}" hidden><span>Usunąć tę tablicę? Jej linki przestaną pokazywać wynik, a panelu sędziego nie da się odzyskać.</span><button class="btn sm dng" type="button" data-yes="${esc(e.m)}">Tak, usuń</button><button class="btn sm" type="button" data-no="${esc(e.m)}">Anuluj</button></div>`}).join(''):'<p class="mute">Nie masz jeszcze żadnej tablicy na tym urządzeniu.</p>';
+  $('#mlist').innerHTML=l.length?l.map(e=>{const s=lsGet('ip-m-'+e.m)?.st;const nm=s?`${esc(name(s,0))} – ${esc(name(s,1))}`:'Nowa tablica';const sub=s?esc(s.title||''):'';return`<div class="mrow"><a class="mi" href="#${new URLSearchParams({m:e.m,p:e.p,k:e.k,v:'sedzia'})}"><b>${nm}</b><small>${sub}</small></a><button class="btn sm live${chLive===e.m?' on':''}" type="button" data-live="${esc(e.m)}">${chLive===e.m?'● LIVE':'Ustaw LIVE'}</button><button class="btn sm del" type="button" data-del="${esc(e.m)}" aria-label="Usuń tablicę">Usuń</button></div><div class="dcf" data-cf="${esc(e.m)}" hidden><span>Usunąć tę tablicę? Jej linki przestaną pokazywać wynik, a panelu sędziego nie da się odzyskać.</span><button class="btn sm dng" type="button" data-yes="${esc(e.m)}">Tak, usuń</button><button class="btn sm" type="button" data-no="${esc(e.m)}">Anuluj</button></div>`}).join(''):'<p class="mute">Nie masz jeszcze żadnej tablicy na tym urządzeniu.</p>';
 }
+function liveUI(){
+  if(view()==='home'){renderHome();renderChannel()}
+  const b=$('#golive');if(b&&view()==='ref'){const on=chLive&&chLive===M;b.textContent=on?'● Ten mecz jest LIVE na transmisji':'Pokaż na transmisji (LIVE)';b.classList.toggle('on',!!on)}
+}
+function renderChannel(){
+  const box=$('#chbox'),ch=CH();
+  if(!ch){box.innerHTML='<p class="hint" style="margin-top:0">Kanał transmisji daje jeden stały zestaw linków do OBS i telewizora. W aplikacji zaznaczasz, który mecz jest teraz LIVE, a ekrany przełączają się same – bez przeklejania linków.</p><button class="btn pri" type="button" id="mkch">Utwórz kanał transmisji</button>';
+    $('#mkch').addEventListener('click',()=>createChannel().then(()=>chOpenControl()).then(()=>{renderChannel();renderHome()}));return}
+  const lm=matches().find(x=>x.m===chLive),ls=lm?lsGet('ip-m-'+lm.m)?.st:null;
+  const live=chLive?(ls?`${esc(name(ls,0))} – ${esc(name(ls,1))}`:'mecz z innego urządzenia'):'nic – kliknij „Ustaw LIVE” przy tablicy poniżej';
+  const L=[['Tablica wyników','tv'],['Pasek rozgrzewki','rozgrzewka'],['Statystyki meczu','statystyki'],['Statystyki 1. seta','set1'],['Statystyki 2. seta','set2'],['Statystyki 3. seta','set3']];
+  let h=`<p class="onair">Na żywo teraz: <b>${live}</b></p>`;
+  h+=L.map(([n,v])=>`<div class="lk"><span>${n}</span><button class="btn sm" type="button" data-l="${chLink(v,0)}">Kopiuj</button><button class="btn sm" type="button" data-l="${chLink(v,1)}">Kopiuj dla OBS</button></div>`).join('');
+  h+=`<div class="lk priv"><span>Link realizatora <small>prywatny – pozwala ustawiać LIVE z innego urządzenia</small></span><button class="btn sm" type="button" data-l="${BASE+'#'+new URLSearchParams({c:ch.c,cp:ch.p,ck:ch.k})}">Kopiuj</button></div>`;
+  box.innerHTML=h;
+  box.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>copy(b.dataset.l,b)));
+}
+$('#golive').addEventListener('click',()=>{const p=P().get('p');if(M&&p)setLive(M,p).catch(err=>note('Nie udało się ustawić LIVE: '+(err&&err.message||err)))});
 function delMatch(m){
   const e=matches().find(x=>x.m===m);lsSet('ip-matches',matches().filter(x=>x.m!==m));try{localStorage.removeItem('ip-m-'+m)}catch(x){}
-  if(e){const topic='interpadel-tablica/v1/'+m;const cs=DEF_BROKERS.map(u=>{const c=Conn(u,topic,()=>{},()=>{if(c.up&&!c.done){c.done=true;c.pub('')}});return c});setTimeout(()=>cs.forEach(c=>c.close()),6000)}
+  if(e){const topic='interpadel-tablica/v1/'+m;const cs=BROKERS().map(u=>{const c=Conn(u,topic,()=>{},()=>{if(c.up&&!c.done){c.done=true;c.pub('')}});return c});setTimeout(()=>cs.forEach(c=>c.close()),6000)}
   renderHome();
 }
 $('#mlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.del){document.querySelectorAll('.dcf').forEach(x=>x.hidden=x.dataset.cf!==d.del)}
   else if(d.no){b.closest('.dcf').hidden=true}
-  else if(d.yes){delMatch(d.yes)}});
+  else if(d.yes){delMatch(d.yes)}
+  else if(d.live){const e=matches().find(x=>x.m===d.live);if(e)setLive(e.m,e.p).then(renderChannel).catch(err=>{$('#homenote').textContent='Nie udało się ustawić LIVE: '+(err&&err.message||err)})}});
 $('#create').addEventListener('click',()=>createMatch().catch(e=>{$('#homenote').textContent='Nie udało się utworzyć tablicy: '+(e&&e.message||e)}));
 $('#pasteform').addEventListener('submit',e=>{e.preventDefault();const v=$('#paste').value.trim(),i=v.indexOf('#');if(i<0||!/m=/.test(v)){$('#homenote').textContent='To nie wygląda na link do tablicy.';return}location.hash=v.slice(i+1)});
 let deferred=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#inst').hidden=false});
@@ -519,9 +595,12 @@ const tfs=async()=>{try{if(document.fullscreenElement)await document.exitFullscr
 $('#fs').addEventListener('click',tfs);['#tv','#stv','#wu'].forEach(q=>$(q).addEventListener('dblclick',e=>{e.preventDefault();window.getSelection()?.removeAllRanges();tfs()}));
 let idleT;document.addEventListener('mousemove',()=>{document.body.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>document.body.classList.add('idle'),2500)});idleT=setTimeout(()=>document.body.classList.add('idle'),2500);
 setInterval(()=>{const t=clock(st);document.querySelectorAll('.clk').forEach(e=>e.textContent=t)},1000);
+{const q=P();if(q.get('ck')&&okId(q.get('c'))&&q.get('cp')){lsSet('ip-ch',{c:q.get('c'),p:q.get('cp'),k:q.get('ck')});try{localStorage.removeItem('ip-ch-live')}catch(e){}history.replaceState(null,'',location.pathname)}}
 if(P().get('obs')==='1')document.documentElement.classList.add('obs');
 render();
-if(view()==='home')renderHome();else{if(view()==='ref')renderLinks();startMatch()}
+if(view()==='home'){renderHome();renderChannel();if(CH())chOpenControl().then(liveUI)}
+else if(P().get('c'))startChannel();
+else{if(view()==='ref'){renderLinks();if(CH())chOpenControl().then(liveUI);else liveUI()}startMatch()}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 }
