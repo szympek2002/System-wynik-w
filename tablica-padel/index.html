@@ -24,8 +24,9 @@ button,input{font:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 
-.sb{display:inline-grid;grid-template-columns:.9em minmax(8.5em,max-content) repeat(var(--n),1.55em) var(--pt,2.3em);font-family:'Barlow Condensed',sans-serif;color:#fff;border-radius:.28em;overflow:hidden;box-shadow:0 .3em 1.2em #0005;line-height:1}
+.sb{display:inline-grid;grid-template-columns:.9em minmax(8.5em,max-content) repeat(var(--n),1.55em) 2.3em;font-family:'Barlow Condensed',sans-serif;color:#fff;border-radius:.28em;overflow:hidden;box-shadow:0 .3em 1.2em #0005;line-height:1}
 .sb .row{display:contents}
+.sb.over{grid-template-columns:.9em minmax(8.5em,max-content) repeat(var(--n),1.55em)}
 .sb .hd,.sb .ft{grid-column:1/-1;display:flex;justify-content:space-between;gap:1em;align-items:center}
 .sb .hd{background:rgba(0,0,0,.75);padding:.4em .8em;font-size:.55em;font-weight:700;font-style:italic;text-transform:uppercase;border-bottom:.12em solid var(--ball);justify-content:flex-start;gap:.9em}.sb .hd svg{height:1.25em;width:.89em;flex:none;display:block}.sb .hd span{color:#d9d9d9}
 .sb .ft{background:rgba(0,0,0,.75);color:#bdbdbd;font:500 .46em/1 Barlow,sans-serif;padding:.45em .9em}
@@ -203,6 +204,7 @@ ol.st{margin:8px 0 0;padding-left:20px;color:var(--mute);font-size:14px}ol.st li
 <button class="big a" type="button" data-t="0"><span>Punkt dla</span><b id="bn0">Para A</b></button>
 <button class="big b" type="button" data-t="1"><span>Punkt dla</span><b id="bn1">Para B</b></button>
 </div>
+<div class="cobox" id="wubox" hidden><span>Na transmisji widać pasek rozgrzewki.<b>Czy rozgrzewka dobiegła końca?</b></span><button class="btn pri" type="button" id="wuyes">Tak – pokaż tablicę wyników 0:0</button></div>
 <div class="cobox" id="cobox" hidden><span>Przerwa – zmiana stron. Na transmisji widać duży panel z wynikiem.<b>Czy zawodnicy są już na korcie?</b></span><button class="btn pri" type="button" id="coyes">Tak – pokaż tablicę wyników</button></div>
 <div class="tools">
 <button class="btn" type="button" id="undo">Cofnij ostatnią akcję</button>
@@ -330,6 +332,7 @@ function bpoint(s){
   return null;
 }
 function wuHTML(s){return`<div class="wt">${s.round?`<span class="wr">${esc(s.round)}</span>`:''}<span class="ww">Rozgrzewka · mecz zaraz się zacznie</span></div><div class="wm"><div class="wn">${nameR(s,0)}</div><div class="wn">${nameR(s,1)}</div></div>${s.title?`<div class="we"><svg aria-hidden="true"><use href="#dots"/></svg><span>${esc(s.title)}</span></div>`:''}`}
+const wuOn=s=>ready&&s.hideb!==false&&!s.start&&s.win==null&&!s.wuOff;
 const coKey=s=>s.sets.length+':'+cur(s).g.join('-');
 function changeover(s){
   if(s.win!=null||!s.start||mode(s)!=='n'||s.p[0]+s.p[1]!==0||s.coAck===coKey(s))return false;
@@ -370,14 +373,14 @@ function board(s){
     h+='</div>';
   });
   const stt=status(s);if(!/^Set \d/.test(stt))h+=`<div class="ft"><span class="tag">${esc(stt)}</span></div>`;
-  return`<div class="sb" style="--n:${vis.length};--pt:${over?'0px':'2.3em'}">${h}</div>`;
+  return`<div class="sb${over?' over':''}" style="--n:${vis.length}">${h}</div>`;
 }
 function render(){
   const v=view();['tv','ref','stats','home','wu','tour'].forEach(c=>document.body.classList.toggle(c,v===c));
   if(v==='home'||v==='tour')return;
   if(v==='wu'){$('#wur').textContent=st.round||'';$('#wur').hidden=!st.round;$('#wun0').innerHTML=nameR(st,0);$('#wun1').innerHTML=nameR(st,1);
     $('#wue').innerHTML=st.title?`<svg aria-hidden="true"><use href="#dots"/></svg><span>${esc(st.title)}</span>`:'';
-    $('#wub').classList.toggle('show',ready&&!st.start&&st.win==null);return}
+    $('#wub').classList.toggle('show',ready&&!st.start&&st.win==null&&!st.wuOff);return}
   if(v==='stats'){$('#sbox').innerHTML=statsHTML(st,setIdx());fit();return}
   const box=v==='ref'?$('#prev'):$('#stage');box.querySelector('.sbh').innerHTML=board(st);
   const bx=box.querySelector('.bp'),b=bpoint(st);
@@ -385,7 +388,7 @@ function render(){
   const now=st.win==null?[ptxt(st,0),ptxt(st,1)]:['',''];
   box.querySelectorAll('.pt[data-i]').forEach(e=>{const i=+e.dataset.i;if(prevPt[i]!==''&&prevPt[i]!==now[i])e.classList.add('pop')});
   prevPt=now;
-  if(v==='tv'){const wu=ready&&st.hideb!==false&&!st.start&&st.win==null,fin=ready&&st.win!=null,pre=!ready||wu,co=!pre&&!fin&&changeover(st);$('#stage').classList.toggle('pre',pre||co||fin);if(co||fin)$('#cob').innerHTML=fin?finHTML(st):coHTML(st);$('#cob').classList.toggle('show',co||fin);if(wu)$('#twu').innerHTML=wuHTML(st);$('#twu').classList.toggle('show',wu);fit()}
+  if(v==='tv'){const wu=wuOn(st),fin=ready&&st.win!=null,pre=!ready||wu,co=!pre&&!fin&&changeover(st);$('#stage').classList.toggle('pre',pre||co||fin);if(co||fin)$('#cob').innerHTML=fin?finHTML(st):coHTML(st);$('#cob').classList.toggle('show',co||fin);if(wu)$('#twu').innerHTML=wuHTML(st);$('#twu').classList.toggle('show',wu);fit()}
   if(v==='ref'){
     $('#bn0').textContent=name(st,0);$('#bn1').textContent=name(st,1);
     const off=!canW;
@@ -393,7 +396,7 @@ function render(){
     $('#undo').disabled=off||!hist.length;$('#swap').disabled=off||st.win!=null;$('#newm').disabled=off;
     if(!filled&&ready)fill();
     renderPlan();
-    $('#cobox').hidden=!(canW&&changeover(st));
+    $('#cobox').hidden=!(canW&&changeover(st));$('#wubox').hidden=!(canW&&wuOn(st));
   }
 }
 function stats(s,si){
@@ -604,6 +607,7 @@ function undo(){if(!canW||!hist.length)return;try{hist=hist.slice();st=JSON.pars
 document.querySelectorAll('.big').forEach(b=>b.addEventListener('click',()=>act(s=>point(s,+b.dataset.t))));
 $('#undo').addEventListener('click',undo);
 $('#coyes').addEventListener('click',()=>act(s=>{s.coAck=coKey(s)}));
+$('#wuyes').addEventListener('click',()=>act(s=>{s.wuOff=true}));
 $('#swap').addEventListener('click',()=>act(s=>{s.srv=1-s.srv}));
 $('#newm').addEventListener('click',()=>{$('#cfm').hidden=false;$('#yes').focus()});
 $('#no').addEventListener('click',()=>{$('#cfm').hidden=true});
