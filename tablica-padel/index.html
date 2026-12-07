@@ -24,13 +24,13 @@ button,input{font:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 
-.sb{display:inline-grid;grid-template-columns:.9em minmax(8.5em,max-content) repeat(var(--n),1.55em) 2.3em;font-family:'Barlow Condensed',sans-serif;color:#fff;border-radius:.28em;overflow:hidden;box-shadow:0 .35em 1.4em #0007;line-height:1}
+.sb{display:inline-grid;grid-template-columns:.9em minmax(8.5em,max-content) repeat(var(--n),1.55em) 2.3em;font-family:'Barlow Condensed',sans-serif;color:#fff;border-radius:.28em;overflow:hidden;box-shadow:0 .3em 1.2em #0005;line-height:1}
 .sb .row{display:contents}
 .sb .hd,.sb .ft{grid-column:1/-1;display:flex;justify-content:space-between;gap:1em;align-items:center}
-.sb .hd{background:#000;padding:.4em .8em;font-size:.55em;font-weight:700;font-style:italic;text-transform:uppercase;border-bottom:.12em solid var(--ball);justify-content:flex-start;gap:.9em}.sb .hd svg{height:1.25em;width:.89em;flex:none;display:block}.sb .hd span{color:#d9d9d9}
-.sb .ft{background:#000;color:#bdbdbd;font:500 .46em/1 Barlow,sans-serif;padding:.45em .9em}
+.sb .hd{background:rgba(0,0,0,.75);padding:.4em .8em;font-size:.55em;font-weight:700;font-style:italic;text-transform:uppercase;border-bottom:.12em solid var(--ball);justify-content:flex-start;gap:.9em}.sb .hd svg{height:1.25em;width:.89em;flex:none;display:block}.sb .hd span{color:#d9d9d9}
+.sb .ft{background:rgba(0,0,0,.75);color:#bdbdbd;font:500 .46em/1 Barlow,sans-serif;padding:.45em .9em}
 .sb .ft .tag{color:var(--ball);font-weight:600}
-.sb .row>*{background:var(--navy);min-height:1.75em}
+.sb .row>*{background:rgba(10,10,10,.85);min-height:1.75em}
 .sb .r1>*{border-top:1px solid #ffffff18}
 .srv{display:grid;place-items:center}.srv i{width:.36em;height:.36em;border-radius:50%;background:var(--ball);opacity:0;transition:opacity .3s}
 .srv.on i{opacity:1;box-shadow:0 0 .45em var(--ball)}
@@ -38,11 +38,11 @@ button,input{font:inherit}
 .nm b{font-weight:800;font-style:italic;text-transform:uppercase;font-size:1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nm small{font:500 .48em/1.1 Barlow,sans-serif;color:#a3a3a3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .win .nm b{color:var(--ball)}
-.sb .g{display:grid;place-items:center;font-weight:600;color:#6f6f6f;background:#141414;position:relative}
-.sb .g.won{color:#fff}.sb .g.cur{background:#262626;color:#fff}
+.sb .g{display:grid;place-items:center;font-weight:700;color:#8c8c8c;position:relative}
+.sb .g.won{color:#d9d9d9}.sb .g.cur{color:#fff}
 .sb .g sup{position:absolute;top:.2em;right:.14em;font-size:.42em;color:#bdbdbd}
-.sb .pt{display:grid;place-items:center;background:var(--ball);color:#0a0a0a;font-weight:800;font-style:italic;font-size:1.1em}
-.sb .pt.off{background:var(--navy)}
+.sb .pt{display:grid;padding:.16em .18em .16em .06em;font-weight:800;font-style:italic;font-size:1.1em}.sb .pt em{display:grid;place-items:center;background:var(--ball);color:#0a0a0a;border-radius:.12em;font-style:italic}
+
 .sbw{position:relative;display:inline-block;vertical-align:top}
 .bpw{position:absolute;left:1.2em;top:100%;overflow:hidden;font-size:.62em;padding:0 .8em .8em 0;pointer-events:none;z-index:0}
 .bp{display:flex;align-items:stretch;transform:translateY(-115%);transition:transform .42s cubic-bezier(.55,0,.8,.2);font-family:'Barlow Condensed',sans-serif;font-style:italic;text-transform:uppercase;line-height:1;white-space:nowrap}
@@ -59,6 +59,7 @@ button,input{font:inherit}
 .tvdots{position:absolute;right:4vw;bottom:5vh;height:34vh;width:24vh;opacity:.08;pointer-events:none}
 #tv::before{content:"";position:absolute;inset:8vh 6vw;border:2px solid #ffffff0d;border-radius:6px;background:linear-gradient(#ffffff0d,#ffffff0d) center/2px 100% no-repeat,linear-gradient(#ffffff0d,#ffffff0d) center 50%/100% 2px no-repeat;pointer-events:none}
 #stage{position:relative;font-size:min(4.2vw,7.5vh)}
+#tv #twu{z-index:2}
 #tv .cob{font-size:clamp(16px,min(2.9vw,5.1vh),84px);z-index:2}
 .cob .wn{display:flex;align-items:center;gap:.25em}.cob .cn{flex:1;padding-right:.6em}
 .cob .cg{width:1.4em;text-align:center;color:#8c8c8c;font-weight:700;font-style:normal}.cob .cg.cur{color:#0a0a0a;background:var(--ball);border-radius:.12em;padding:.06em 0}
@@ -68,7 +69,7 @@ button,input{font:inherit}
 html.obs #tv{place-items:start}
 .sd{display:inline-block;font:700 .5em/1 Barlow,sans-serif;font-style:normal;color:#0a0a0a;background:#bdbdbd;border-radius:.25em;padding:.2em .38em;margin-right:.45em;vertical-align:.32em}
 .tg{display:grid;grid-template-columns:minmax(0,1fr) 7.5em;gap:12px}
-#tv{padding:2vh 2vw}
+#tv{padding:2vh 2vw}html.obs #tv{padding:1.2vh .9vw}
 #tv::before,.tvdots{display:none}
 .tvnote{position:absolute;bottom:3vh;left:0;right:0;text-align:center;color:#bdbdbd;margin:0;padding:0 16px}
 #fs{position:fixed;right:16px;bottom:16px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #c2ff0060;background:#0a0a0acc;color:#fff;cursor:pointer;transition:opacity .4s}
@@ -173,7 +174,7 @@ html.obs #wu{background:transparent!important}
 #homenote:empty{display:none}
 </style></head><body class="home">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="dots" viewBox="10 8 202 286"><g fill="#c2ff00"><circle cx="122" cy="35" r="25"/><circle cx="185" cy="35" r="25"/><circle cx="47" cy="113" r="25"/><circle cx="110" cy="113" r="25"/><circle cx="173" cy="113" r="25"/><circle cx="37" cy="190" r="25"/><circle cx="100" cy="190" r="25"/><circle cx="163" cy="190" r="25"/><circle cx="90" cy="267" r="25"/><circle cx="153" cy="267" r="25"/></g></symbol></svg>
-<main id="tv" class="v"><div class="tvwrap"><div id="stage"><div class="sbw"><div class="sbh"></div><div class="bpw"><div class="bp"><span class="bpk">Break point</span></div></div></div></div></div><div class="wub cob" id="cob"></div><p class="tvnote" id="tvnote"></p></main>
+<main id="tv" class="v"><div class="tvwrap"><div id="stage"><div class="sbw"><div class="sbh"></div><div class="bpw"><div class="bp"><span class="bpk">Break point</span></div></div></div></div></div><div class="wub cob" id="cob"></div><div class="wub" id="twu"></div><p class="tvnote" id="tvnote"></p></main>
 <button id="fs" type="button">Pełny ekran</button>
 <main id="wu" class="v"><div class="wub" id="wub"><div class="wt"><span class="wr" id="wur"></span><span class="ww">Rozgrzewka · mecz zaraz się zacznie</span></div><div class="wm"><div class="wn" id="wun0"></div><div class="wn" id="wun1"></div></div><div class="we" id="wue"></div></div><p class="tvnote" id="wunote"></p></main>
 <main id="stv" class="v" style="position:relative"><div id="sbox"></div><p class="tvnote" id="stvnote"></p></main>
@@ -292,6 +293,7 @@ function bpoint(s){
   if(m==='n'&&p[0]===3&&p[1]===3)return s.star?'Deuce #'+(s.dc||1):'Deuce';
   return null;
 }
+function wuHTML(s){return`<div class="wt">${s.round?`<span class="wr">${esc(s.round)}</span>`:''}<span class="ww">Rozgrzewka · mecz zaraz się zacznie</span></div><div class="wm"><div class="wn">${nameR(s,0)}</div><div class="wn">${nameR(s,1)}</div></div>${s.title?`<div class="we"><svg aria-hidden="true"><use href="#dots"/></svg><span>${esc(s.title)}</span></div>`:''}`}
 function changeover(s){
   if(s.win!=null||!s.start||mode(s)!=='n'||s.p[0]+s.p[1]!==0)return false;
   const c=cur(s),tot=c.g[0]+c.g[1];if(tot%2===1)return true;
@@ -321,7 +323,7 @@ function board(s){
       const sup=c.t&&!isS&&c.g[t]<c.g[o]?`<sup>${c.t[t]}</sup>`:'';
       h+=`<span class="g${done&&c.g[t]>c.g[o]?' won':''}${!done?' cur':''}">${val}${sup}</span>`;
     });
-    h+=over?`<span class="pt off"></span>`:`<span class="pt" data-i="${t}">${ptxt(s,t)}</span>`;
+    h+=over?`<span class="pt off"></span>`:`<span class="pt" data-i="${t}"><em>${ptxt(s,t)||'&nbsp;'}</em></span>`;
     h+='</div>';
   });
   const stt=status(s);if(!/^Set \d/.test(stt))h+=`<div class="ft"><span class="tag">${esc(stt)}</span></div>`;
@@ -340,7 +342,7 @@ function render(){
   const now=st.win==null?[ptxt(st,0),ptxt(st,1)]:['',''];
   box.querySelectorAll('.pt[data-i]').forEach(e=>{const i=+e.dataset.i;if(prevPt[i]!==''&&prevPt[i]!==now[i])e.classList.add('pop')});
   prevPt=now;
-  if(v==='tv'){const pre=!ready||(st.hideb!==false&&!st.start&&st.win==null),co=!pre&&changeover(st);$('#stage').classList.toggle('pre',pre||co);if(co)$('#cob').innerHTML=coHTML(st);$('#cob').classList.toggle('show',co);fit()}
+  if(v==='tv'){const wu=ready&&st.hideb!==false&&!st.start&&st.win==null,pre=!ready||wu,co=!pre&&changeover(st);$('#stage').classList.toggle('pre',pre||co);if(co)$('#cob').innerHTML=coHTML(st);$('#cob').classList.toggle('show',co);if(wu)$('#twu').innerHTML=wuHTML(st);$('#twu').classList.toggle('show',wu);fit()}
   if(v==='ref'){
     $('#bn0').textContent=name(st,0);$('#bn1').textContent=name(st,1);
     const off=!canW;
@@ -397,7 +399,7 @@ const b=$('#stage'),sb=b.querySelector('.sb');if(!sb||view()!=='tv')return;
   const bh=bw.offsetHeight;if(!REF.w)return;
   const obs=document.documentElement.classList.contains('obs');
   const w=Math.max(sb.offsetWidth,bw.offsetLeft+bw.offsetWidth),h=sb.offsetHeight+bh;
-  let fs=obs?100*Math.min(innerWidth*.55/REF.w,innerHeight*.5/(REF.h+bh)):100*Math.min(innerWidth*.96/w,innerHeight*.94/h);
+  let fs=obs?100*Math.min(innerWidth*.3/REF.w,innerHeight*.28/(REF.h+bh)):100*Math.min(innerWidth*.96/w,innerHeight*.94/h);
   fs=Math.min(fs,100*innerWidth*.96/w,100*innerHeight*.94/h);
   b.style.fontSize=Math.floor(fs)+'px';b.style.paddingBottom=bw.offsetHeight+'px'}
 let REF=null;
@@ -568,7 +570,7 @@ const BASE=location.origin+location.pathname;
 function link(v,obs,withKey){const q=P(),o={m:q.get('m'),p:q.get('p')};if(withKey)o.k=q.get('k');o.v=v;if(obs)o.obs='1';if(q.get('br'))o.br=q.get('br');return BASE+'#'+new URLSearchParams(o)}
 async function copy(txt,btn){let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{ok=document.execCommand('copy')}catch(e2){}t.remove()}const o=btn.textContent;btn.textContent=ok?'Skopiowano':'Nie udało się';setTimeout(()=>btn.textContent=o,1500)}
 function renderLinks(){
-  const L=[['Tablica wyników','tv'],['Pasek rozgrzewki <small>chowa się sam po pierwszym punkcie</small>','rozgrzewka'],['Statystyki meczu','statystyki'],['Statystyki 1. seta','set1'],['Statystyki 2. seta','set2'],['Statystyki 3. seta','set3']];
+  const L=[['Tablica wyników <small>z paskiem rozgrzewki i zmianą stron</small>','tv'],['Statystyki meczu','statystyki'],['Statystyki 1. seta','set1'],['Statystyki 2. seta','set2'],['Statystyki 3. seta','set3']];
   let h=L.map(([n,v])=>`<div class="lk"><span>${n}</span><button class="btn sm" type="button" data-l="${link(v,0)}">Kopiuj</button><button class="btn sm" type="button" data-l="${link(v,1)}">Kopiuj dla OBS</button></div>`).join('');
   h+=`<div class="lk priv"><span>Panel sędziego <small>prywatny – daj tylko sędziemu</small></span><button class="btn sm" type="button" data-l="${link('sedzia',0,1)}">Kopiuj</button>${navigator.share?`<button class="btn sm" type="button" data-share="${link('sedzia',0,1)}">Wyślij</button>`:''}</div>`;
   $('#lks').innerHTML=h;
@@ -598,7 +600,7 @@ function renderChannel(){
     $('#mkch').addEventListener('click',()=>createChannel().then(()=>chOpenControl()).then(()=>{renderChannel();renderHome()}));return}
   const lm=matches().find(x=>x.m===chLive),ls=lm?lsGet('ip-m-'+lm.m)?.st:null;
   const live=chLive?(ls?`${esc(name(ls,0))} – ${esc(name(ls,1))}`:'mecz z innego urządzenia'):'nic – kliknij „Ustaw LIVE” przy tablicy poniżej';
-  const L=[['Tablica wyników','tv'],['Pasek rozgrzewki','rozgrzewka'],['Statystyki meczu','statystyki'],['Statystyki 1. seta','set1'],['Statystyki 2. seta','set2'],['Statystyki 3. seta','set3']];
+  const L=[['Tablica wyników <small>z paskiem rozgrzewki i zmianą stron</small>','tv'],['Statystyki meczu','statystyki'],['Statystyki 1. seta','set1'],['Statystyki 2. seta','set2'],['Statystyki 3. seta','set3']];
   let h=`<p class="onair">Na żywo teraz: <b>${live}</b></p>`;
   h+=L.map(([n,v])=>`<div class="lk"><span>${n}</span><button class="btn sm" type="button" data-l="${chLink(v,0)}">Kopiuj</button><button class="btn sm" type="button" data-l="${chLink(v,1)}">Kopiuj dla OBS</button></div>`).join('');
   h+=`<div class="lk priv"><span>Link realizatora <small>prywatny – pozwala ustawiać LIVE z innego urządzenia</small></span><button class="btn sm" type="button" data-l="${BASE+'#'+new URLSearchParams({c:ch.c,cp:ch.p,ck:ch.k})}">Kopiuj</button></div>`;
