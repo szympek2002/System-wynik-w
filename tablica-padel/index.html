@@ -62,7 +62,6 @@ button,input{font:inherit}
 #stage{position:relative;font-size:min(4.2vw,7.5vh)}
 #tv #twu{z-index:2}
 #tv .cob{font-size:clamp(16px,min(2.9vw,5.1vh),84px);z-index:2}
-.cob .wn.wlose{color:#cfcfcf}.cob .wn.wwin{color:var(--ball)}
 .cob .wn{display:flex;align-items:center;gap:.25em}.cob .cn{flex:1;padding-right:.6em}
 .cob .cg{width:1.4em;text-align:center;color:#8c8c8c;font-weight:700;font-style:normal}.cob .cg.cur{color:#0a0a0a;background:var(--ball);border-radius:.12em;padding:.06em 0}
 .sd.sdr{margin:0 0 0 .45em}
@@ -347,7 +346,7 @@ function coHTML(s){
   return`<div class="wt"><span class="wr">${esc(newSet?'Koniec seta '+(n-1):'Set '+n)}</span><span class="ww">Zmiana stron</span></div><div class="wm">${rows}</div>${evBar(s)}`;
 }
 function finHTML(s){
-  const rows=[0,1].map(t=>`<div class="wn${s.win===t?' wwin':' wlose'}"><span class="cn">${nameR(s,t)}</span>${s.sets.map((x,i)=>{const isS=s.stb&&i===2;const v=isS?(x.t?x.t[t]:''):x.g[t];const o=isS?(x.t?x.t[1-t]:0):x.g[1-t];return`<span class="cg${v>o?' cur':''}">${v}</span>`}).join('')}</div>`).join('');
+  const rows=[0,1].map(t=>`<div class="wn"><span class="cn">${nameR(s,t)}</span>${s.sets.map((x,i)=>{const isS=s.stb&&i===2;const v=isS?(x.t?x.t[t]:''):x.g[t];const o=isS?(x.t?x.t[1-t]:0):x.g[1-t];return`<span class="cg${v>o?' cur':''}">${v}</span>`}).join('')}</div>`).join('');
   return`<div class="wt">${s.round?`<span class="wr">${esc(s.round)}</span>`:''}<span class="ww">Koniec meczu</span></div><div class="wm">${rows}</div>${evBar(s)}`;
 }
 function ptxt(s,t){if(mode(s)!=='n')return String(s.p[t]);return s.p[1-t]===4?'':PTS[s.p[t]]}
@@ -467,6 +466,9 @@ function fill(){filled=true;$('#f_title').value=st.title;$('#f_round').value=st.
 function note(msg){$('#wunote').textContent=msg;$('#tvnote').textContent=msg;$('#stvnote').textContent=msg;$('#refnote').textContent=msg}
 
 /* ---------- synchronizacja: MQTT po WebSocket + podpis ECDSA ---------- */
+const APPV=11;
+function selfUpdate(){let last=0;try{last=+sessionStorage.getItem('ip-upd')||0}catch(e){}if(Date.now()-last<120000)return;try{sessionStorage.setItem('ip-upd',Date.now())}catch(e){}
+  const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).finally(()=>setTimeout(go,800));else go()}
 const DEF_BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 const te=new TextEncoder(),td=new TextDecoder();
 const ALG={name:'ECDSA',namedCurve:'P-256'},SIG={name:'ECDSA',hash:'SHA-256'};
@@ -522,6 +524,7 @@ async function onMsg(txt,g){
   if(!m||g!==gen||!(m.q>lastSeq))return;
   let ns;try{ns=JSON.parse(m.s)}catch(e){return}
   lastSeq=m.q;lastMsg=txt;st=ns;
+  if(!privKey&&ns.av>APPV)selfUpdate();
   if(privKey)lsSet(LSK(),{st,hist,q:lastSeq});
   becomeReady();render();
 }
@@ -529,7 +532,7 @@ function becomeReady(){if(ready)return;ready=true;canW=!!privKey;note('');render
 function publish(){
   if(!privKey)return;
   pubChain=pubChain.then(async()=>{
-    const q=Math.max(lastSeq+1,Date.now());lastSeq=q;
+    const q=Math.max(lastSeq+1,Date.now());lastSeq=q;st.av=APPV;
     lastMsg=await signMsg(privKey,q,JSON.stringify(st));conns.forEach(c=>c.pub(lastMsg));
     lsSet(LSK(),{st,hist:hist.slice(-60),q});
     if(!conns.some(c=>c.up))note('Brak połączenia z serwerem – wynik zapisany w telefonie, wyślę go po odzyskaniu połączenia.');else $('#refnote').textContent='';
