@@ -121,7 +121,7 @@ input[type=text],input[type=number],input[type=url]{font-size:16px;min-height:44
 .stt .tn{font-weight:800;font-style:italic;text-transform:uppercase;font-size:1.05em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stt .tn small{display:block;font:500 .42em/1.3 Barlow,sans-serif;color:#a3a3a3;text-transform:none;font-style:normal;overflow:hidden;text-overflow:ellipsis}
 .stt .t0{color:var(--ball)}.stt .t1{text-align:right}
-.sets{display:flex;gap:.35em;align-items:center}.sets span{background:rgba(255,255,255,.08);color:#a3a3a3;border-radius:.15em;padding:.2em .45em;font-weight:600;font-size:.6em;white-space:nowrap}.sets span.c{background:var(--ball);color:#0a0a0a;font-weight:800;font-style:italic;font-size:.9em;padding:.16em .5em}
+.sets{display:flex;gap:.35em;align-items:center}.sets span{background:rgba(255,255,255,.1);color:#d9d9d9;border-radius:.15em;padding:.16em .5em;font-weight:800;font-style:italic;font-size:.9em;white-space:nowrap}.sets span.c{background:var(--ball);color:#0a0a0a;font-weight:800;font-style:italic;font-size:.9em;padding:.16em .5em}
 .sr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr) minmax(0,1fr);align-items:baseline;padding:.32em .9em .38em;border-top:1px solid #ffffff12;row-gap:.22em}
 .sr b{font-weight:700;font-size:.82em;white-space:nowrap}.sr b small{font-weight:500;color:#a3a3a3;font-size:.72em;margin-left:.25em}
 .sr .sa{color:var(--ball)}.sr .sb2{text-align:right}
@@ -273,7 +273,7 @@ ol.st{margin:8px 0 0;padding-left:20px;color:var(--mute);font-size:14px}ol.st li
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PTS=['0','15','30','40','AD'];
-const fresh=o=>({plan:o?.plan??null,planDay:o?.planDay??'',code:'',title:o?.title??'Turniej InterPadel · Kort 1',round:o?.round??'',teams:o?.teams??[{n:'Para A',p:''},{n:'Para B',p:''}],gold:o?.gold??false,star:o?.star??false,dc:0,lg:'',ls:'',stb:o?.stb??true,hideb:o?.hideb??true,sets:[{g:[0,0],t:null}],p:[0,0],srv:0,tbf:0,win:null,start:null,end:null});
+const fresh=o=>({wuOff:false,coAck:'',plan:o?.plan??null,planDay:o?.planDay??'',code:'',title:o?.title??'Turniej InterPadel · Kort 1',round:o?.round??'',teams:o?.teams??[{n:'Para A',p:''},{n:'Para B',p:''}],gold:o?.gold??false,star:o?.star??false,dc:0,lg:'',ls:'',stb:o?.stb??true,hideb:o?.hideb??true,sets:[{g:[0,0],t:null}],p:[0,0],srv:0,tbf:0,win:null,start:null,end:null});
 let st=fresh(),hist=[],canW=false,ready=false,filled=false,prevPt=['',''];
 const P=()=>new URLSearchParams(location.hash.slice(1));
 const SETV={set1:0,set2:1,set3:2};
@@ -466,7 +466,7 @@ function fill(){filled=true;$('#f_title').value=st.title;$('#f_round').value=st.
 function note(msg){$('#wunote').textContent=msg;$('#tvnote').textContent=msg;$('#stvnote').textContent=msg;$('#refnote').textContent=msg}
 
 /* ---------- synchronizacja: MQTT po WebSocket + podpis ECDSA ---------- */
-const APPV=11;
+const APPV=12;
 function selfUpdate(){let last=0;try{last=+sessionStorage.getItem('ip-upd')||0}catch(e){}if(Date.now()-last<120000)return;try{sessionStorage.setItem('ip-upd',Date.now())}catch(e){}
   const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).finally(()=>setTimeout(go,800));else go()}
 const DEF_BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'];
