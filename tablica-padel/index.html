@@ -61,6 +61,7 @@ button,input{font:inherit}
 #stage{position:relative;font-size:min(4.2vw,7.5vh)}
 #tv #twu{z-index:2}
 #tv .cob{font-size:clamp(16px,min(2.9vw,5.1vh),84px);z-index:2}
+.cob .wn.wlose{color:#cfcfcf}.cob .wn.wwin{color:var(--ball)}
 .cob .wn{display:flex;align-items:center;gap:.25em}.cob .cn{flex:1;padding-right:.6em}
 .cob .cg{width:1.4em;text-align:center;color:#8c8c8c;font-weight:700;font-style:normal}.cob .cg.cur{color:#0a0a0a;background:var(--ball);border-radius:.12em;padding:.06em 0}
 .sd.sdr{margin:0 0 0 .45em}
@@ -68,6 +69,7 @@ button,input{font:inherit}
 #stage.pre .sbw{opacity:0;transform:translateY(-25%);transition:transform .45s cubic-bezier(.55,0,.8,.2),opacity .35s}
 html.obs #tv{place-items:start}
 .sd{display:inline-block;font:700 .5em/1 Barlow,sans-serif;font-style:normal;color:#0a0a0a;background:#bdbdbd;border-radius:.25em;padding:.2em .38em;margin-right:.45em;vertical-align:.32em}
+.cobox{margin-top:12px;padding:14px;border-radius:12px;border:2px solid var(--ball);background:#1c2400;display:flex;flex-wrap:wrap;gap:10px;align-items:center}.cobox[hidden]{display:none}.cobox span{flex:1 1 100%}.cobox b{display:block;font-size:18px;margin-top:4px}.cobox .btn{flex:1 1 auto;min-height:52px}
 .tg{display:grid;grid-template-columns:minmax(0,1fr) 7.5em;gap:12px}
 #tv{padding:2vh 2vw}html.obs #tv{padding:1.2vh .9vw}
 #tv::before,.tvdots{display:none}
@@ -100,7 +102,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ball);outline-o
 .box h2{font:italic 800 24px/1.1 'Barlow Condensed',sans-serif;text-transform:uppercase;margin:0 0 12px}
 .fg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
-input[type=text],input[type=number]{font-size:16px;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=text],input[type=number],input[type=url]{font-size:16px;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .ck{flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:44px}.ck input{width:22px;height:22px;flex:none;accent-color:var(--ball)}
 .full{grid-column:1/-1}
 .rg{border:1px solid var(--line);border-radius:10px;padding:6px 14px 8px;margin:0}.rg legend{font-size:14px;color:var(--mute);padding:0 6px}.rg .ck{min-height:40px}
@@ -201,6 +203,7 @@ ol.st{margin:8px 0 0;padding-left:20px;color:var(--mute);font-size:14px}ol.st li
 <button class="big a" type="button" data-t="0"><span>Punkt dla</span><b id="bn0">Para A</b></button>
 <button class="big b" type="button" data-t="1"><span>Punkt dla</span><b id="bn1">Para B</b></button>
 </div>
+<div class="cobox" id="cobox" hidden><span>Przerwa – zmiana stron. Na transmisji widać duży panel z wynikiem.<b>Czy zawodnicy są już na korcie?</b></span><button class="btn pri" type="button" id="coyes">Tak – pokaż tablicę wyników</button></div>
 <div class="tools">
 <button class="btn" type="button" id="undo">Cofnij ostatnią akcję</button>
 <button class="btn" type="button" id="swap">Zmień serwującego</button>
@@ -246,12 +249,11 @@ ol.st{margin:8px 0 0;padding-left:20px;color:var(--mute);font-size:14px}ol.st li
 <p class="hint">Możesz założyć tablicę dla każdego meczu. Na transmisję wybierasz mecz przyciskiem „Ustaw LIVE” – stałe linki w OBS przełączą się same.</p>
 <p class="note" id="homenote"></p>
 <section class="box"><h2>Turnieje</h2><div id="tlist"></div>
-<details id="tadd"><summary class="btn pri" style="display:inline-flex;align-items:center">Dodaj turniej z kluby.org</summary>
-<p class="hint"><b>Na komputerze (najprościej):</b></p>
-<ol class="st"><li>Przeciągnij ten przycisk na pasek zakładek przeglądarki: <a class="bmk" id="bmk" href="#">Pobierz plan do tablicy</a></li>
-<li>Otwórz turniej na kluby.org (zakładka <b>Plan gier</b>), np. kluby.org/turnieje/11331/plan.</li>
-<li>Kliknij zakładkę „Pobierz plan do tablicy” – plan wszystkich dni i kortów trafi tutaj sam.</li></ol>
-<p class="hint"><b>Bez zakładki:</b> na stronie planu gier zaznacz wszystko (Ctrl+A), skopiuj (Ctrl+C) i wklej poniżej. Zrób to dla każdego dnia osobno.</p>
+<form id="lform" class="row2" style="margin-top:4px"><input type="url" id="l_url" inputmode="url" autocomplete="off" placeholder="Wklej link do turnieju z kluby.org" aria-label="Link do turnieju"><button class="btn pri" type="submit" id="l_btn">Pobierz plan</button></form>
+<p class="hint">Np. <b>kluby.org/turnieje/11331/plan</b> – skopiuj adres strony turnieju w przeglądarce i wklej tutaj. Działa na telefonie i komputerze.</p>
+<p class="note" id="lnote"></p>
+<details id="tadd" style="margin-top:10px"><summary class="hint" style="cursor:pointer">Nie działa? Wklej plan ręcznie</summary>
+<p class="hint">Na komputerze otwórz plan gier, zaznacz wszystko (Ctrl+A), skopiuj (Ctrl+C) i wklej poniżej – osobno dla każdego dnia.</p>
 <form id="pform" class="fg" style="margin-top:8px"><label>Nazwa turnieju<input type="text" id="p_name" placeholder="np. Mistrzostwa Polski Juniorów"></label><label>Dzień<input type="text" id="p_day" placeholder="np. Sobota"></label>
 <label class="full">Skopiowany plan gier<textarea id="p_txt" placeholder="Wklej tutaj tekst skopiowany ze strony planu gier"></textarea></label>
 <div class="full"><button class="btn pri" type="submit">Dodaj plan</button></div></form>
@@ -328,16 +330,22 @@ function bpoint(s){
   return null;
 }
 function wuHTML(s){return`<div class="wt">${s.round?`<span class="wr">${esc(s.round)}</span>`:''}<span class="ww">Rozgrzewka · mecz zaraz się zacznie</span></div><div class="wm"><div class="wn">${nameR(s,0)}</div><div class="wn">${nameR(s,1)}</div></div>${s.title?`<div class="we"><svg aria-hidden="true"><use href="#dots"/></svg><span>${esc(s.title)}</span></div>`:''}`}
+const coKey=s=>s.sets.length+':'+cur(s).g.join('-');
 function changeover(s){
-  if(s.win!=null||!s.start||mode(s)!=='n'||s.p[0]+s.p[1]!==0)return false;
+  if(s.win!=null||!s.start||mode(s)!=='n'||s.p[0]+s.p[1]!==0||s.coAck===coKey(s))return false;
   const c=cur(s),tot=c.g[0]+c.g[1];if(tot%2===1)return true;
   if(tot===0&&s.sets.length>1){const pv=s.sets[s.sets.length-2];return(pv.g[0]+pv.g[1])%2===1||!!pv.t}
   return false;
 }
+const evBar=s=>s.title?`<div class="we"><svg aria-hidden="true"><use href="#dots"/></svg><span>${esc(s.title)}</span></div>`:'';
 function coHTML(s){
   const n=s.sets.length,c=cur(s),newSet=c.g[0]+c.g[1]===0&&n>1;
   const rows=[0,1].map(t=>`<div class="wn"><span class="cn">${nameR(s,t)}</span>${s.sets.map((x,i)=>{const isS=s.stb&&i===2;const v=isS?(x.t?x.t[t]:''):x.g[t];if(newSet&&i===n-1)return'';return`<span class="cg${i===(newSet?n-2:n-1)?' cur':''}">${v}</span>`}).join('')}</div>`).join('');
-  return`<div class="wt"><span class="wr">${esc(newSet?'Koniec seta '+(n-1):'Set '+n)}</span><span class="ww">Zmiana stron</span></div><div class="wm">${rows}</div>${s.title?`<div class="we"><svg aria-hidden="true"><use href="#dots"/></svg><span>${esc(s.title)}</span></div>`:''}`;
+  return`<div class="wt"><span class="wr">${esc(newSet?'Koniec seta '+(n-1):'Set '+n)}</span><span class="ww">Zmiana stron</span></div><div class="wm">${rows}</div>${evBar(s)}`;
+}
+function finHTML(s){
+  const rows=[0,1].map(t=>`<div class="wn${s.win===t?' wwin':' wlose'}"><span class="cn">${nameR(s,t)}</span>${s.sets.map((x,i)=>{const isS=s.stb&&i===2;const v=isS?(x.t?x.t[t]:''):x.g[t];const o=isS?(x.t?x.t[1-t]:0):x.g[1-t];return`<span class="cg${v>o?' cur':''}">${v}</span>`}).join('')}</div>`).join('');
+  return`<div class="wt">${s.round?`<span class="wr">${esc(s.round)}</span>`:''}<span class="ww">Koniec meczu</span></div><div class="wm">${rows}</div>${evBar(s)}`;
 }
 function ptxt(s,t){if(mode(s)!=='n')return String(s.p[t]);return s.p[1-t]===4?'':PTS[s.p[t]]}
 function status(s){
@@ -377,7 +385,7 @@ function render(){
   const now=st.win==null?[ptxt(st,0),ptxt(st,1)]:['',''];
   box.querySelectorAll('.pt[data-i]').forEach(e=>{const i=+e.dataset.i;if(prevPt[i]!==''&&prevPt[i]!==now[i])e.classList.add('pop')});
   prevPt=now;
-  if(v==='tv'){const wu=ready&&st.hideb!==false&&!st.start&&st.win==null,pre=!ready||wu,co=!pre&&changeover(st);$('#stage').classList.toggle('pre',pre||co);if(co)$('#cob').innerHTML=coHTML(st);$('#cob').classList.toggle('show',co);if(wu)$('#twu').innerHTML=wuHTML(st);$('#twu').classList.toggle('show',wu);fit()}
+  if(v==='tv'){const wu=ready&&st.hideb!==false&&!st.start&&st.win==null,fin=ready&&st.win!=null,pre=!ready||wu,co=!pre&&!fin&&changeover(st);$('#stage').classList.toggle('pre',pre||co||fin);if(co||fin)$('#cob').innerHTML=fin?finHTML(st):coHTML(st);$('#cob').classList.toggle('show',co||fin);if(wu)$('#twu').innerHTML=wuHTML(st);$('#twu').classList.toggle('show',wu);fit()}
   if(v==='ref'){
     $('#bn0').textContent=name(st,0);$('#bn1').textContent=name(st,1);
     const off=!canW;
@@ -385,6 +393,7 @@ function render(){
     $('#undo').disabled=off||!hist.length;$('#swap').disabled=off||st.win!=null;$('#newm').disabled=off;
     if(!filled&&ready)fill();
     renderPlan();
+    $('#cobox').hidden=!(canW&&changeover(st));
   }
 }
 function stats(s,si){
@@ -594,6 +603,7 @@ function act(f){if(!canW)return;try{const s=JSON.parse(JSON.stringify(st));hist=
 function undo(){if(!canW||!hist.length)return;try{hist=hist.slice();st=JSON.parse(hist.pop());render();publish()}catch(e){note('Błąd: '+(e&&e.message||e))}}
 document.querySelectorAll('.big').forEach(b=>b.addEventListener('click',()=>act(s=>point(s,+b.dataset.t))));
 $('#undo').addEventListener('click',undo);
+$('#coyes').addEventListener('click',()=>act(s=>{s.coAck=coKey(s)}));
 $('#swap').addEventListener('click',()=>act(s=>{s.srv=1-s.srv}));
 $('#newm').addEventListener('click',()=>{$('#cfm').hidden=false;$('#yes').focus()});
 $('#no').addEventListener('click',()=>{$('#cfm').hidden=true});
@@ -624,11 +634,27 @@ async function createMatch(){
 }
 
 /* ---------- turnieje z kluby.org ---------- */
-const BM='(async()=>{try{\nconst A=\'__APP__\';\nconst m=location.pathname.match(/turnieje\\/(\\d+)/);\nif(!m||location.hostname.indexOf(\'kluby.org\')<0){alert(\'Otwórz turniej na kluby.org (zakładka Plan gier) i kliknij zakładkę jeszcze raz.\');return}\nconst id=m[1],days=new Map();\ndocument.querySelectorAll(\'a[href*="data_planu="]\').forEach(a=>{const t=a.textContent.trim(),d=(a.getAttribute(\'href\').match(/data_planu=(\\d{4}-\\d\\d-\\d\\d)/)||[])[1];if(d&&/^\\d\\d\\/\\d\\d/.test(t)&&!days.has(d))days.set(d,t)});\nconst h1=[...document.querySelectorAll(\'h1,h2\')].map(e=>e.textContent.trim()).find(t=>t.length>3&&!/kluby\\.org/i.test(t));\nconst out={src:\'kluby\',id,name:h1||document.title.split(\' - PADEL\')[0],days:[]};\nconst grab=doc=>{let txt=\'\';doc.querySelectorAll(\'div.hidden-xs\').forEach(x=>{const c=x.cloneNode(true);c.querySelectorAll(\'br\').forEach(b=>b.replaceWith(\'\\n\'));c.querySelectorAll(\'u\').forEach(u=>u.replaceWith(\'\\n\'+u.textContent+\'\\n\'));txt+=c.textContent+\'\\n\'});return txt.replace(/[ \\t\xa0]+/g,\' \').replace(/\\n\\s*/g,\'\\n\')};\nif(!days.size){out.days.push({d:\'\',l:\'Plan\',txt:grab(document)})}\nfor(const [d,l] of days){const r=await fetch(\'/turnieje/\'+id+\'/plan?data_planu=\'+d,{credentials:\'include\'});const doc=new DOMParser().parseFromString(await r.text(),\'text/html\');out.days.push({d,l,txt:grab(doc)})}\nlocation.href=A+\'#import=\'+encodeURIComponent(JSON.stringify(out));\n}catch(e){alert(\'Nie udało się pobrać planu: \'+e.message)}})();';
-function parsePlan(txt){const out=[];let time='';String(txt||'').replace(/ /g,' ').split(/\n/).forEach(raw=>{const l=raw.replace(/\s+/g,' ').trim();if(!l)return;let m=l.match(/^(\d{1,2}:\d{2})$/);if(m){time=m[1];return}
-  m=l.match(/^(?:(\d{1,2}:\d{2})\s+)?Kort\s+(\S+)\s+(.+?)\s+-\s+(.+?)\s+\(([^()]*)\)\s+\((M\d+)\)\s*(.*)$/);
-  if(m){if(m[1])time=m[1];const pr=m[5].split(',').map(x=>x.trim());let r=pr[0]||'';if(pr[1]&&!/drabinka g[łl][óo]wna/i.test(pr[1]))r+=' · '+pr[1];out.push({time,court:m[2],a:m[3],b:m[4],round:r,code:m[6],score:m[7].trim()})}});
+const md2txt=t=>String(t||'').replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1');
+function parsePlan(txt){const out=[],seen=new Set();let time='';md2txt(txt).replace(/ /g,' ').split(/\n/).forEach(raw=>{const l=raw.replace(/\s+/g,' ').trim();if(!l)return;let m=l.match(/^(\d{1,2}:\d{2})$/);if(m){time=m[1];return}
+  m=l.match(/^(?:(\d{1,2}:\d{2})\s+)?Kort\s*(\d+)\s*(.+?)\s+-\s+(.+?)\s*\(([^()]*)\)\s*\((M\d+)\)\s*(.*)$/);
+  if(m&&!seen.has(m[6])){seen.add(m[6]);if(m[1])time=m[1];const pr=m[5].split(',').map(x=>x.trim());let r=pr[0]||'';if(pr[1]&&!/drabinka g[łl][óo]wna/i.test(pr[1]))r+=' · '+pr[1];const nm=x=>x.replace(/\s*\/\s*/g,' / ').trim();out.push({time,court:m[2],a:nm(m[3]),b:nm(m[4]),round:r,code:m[6],score:m[7].trim()})}});
   return out}
+const JINA='https://r.jina.ai/';
+async function jget(u){let last;for(let i=0;i<2;i++){try{const r=await fetch(JINA+u);if(r.ok)return await r.text();last=new Error('serwer pobierania odpowiedział '+r.status)}catch(e){last=e}await new Promise(r=>setTimeout(r,1500))}throw last}
+async function fetchTour(link,prog){
+  const m=String(link).match(/turnieje\/(\d+)/);if(!m)throw new Error('to nie wygląda na link do turnieju z kluby.org');
+  const id=m[1],base='https://kluby.org/turnieje/'+id+'/plan';
+  prog('Pobieram plan turnieju…');
+  const md=await jget(base);
+  const name=((md.match(/^Title:\s*(.+)$/m)||[])[1]||'Turniej').replace(/\s*-\s*PADEL\s*-.*$/i,'').replace(/\s*\|\s*Kluby\.org.*$/i,'').trim();
+  const days=[],seen=new Set(),re=/\[(\d\d\/\d\d[^\]]*)\]\([^)]*data_planu=(\d{4}-\d\d-\d\d)[^)]*\)/g;let x;
+  while((x=re.exec(md))){if(!seen.has(x[2])){seen.add(x[2]);days.push({d:x[2],l:x[1].trim()})}}
+  const t={id:'k'+id,name,src:'kluby',link:base,days:[]};
+  if(!days.length)t.days.push({d:'',l:'Plan',ms:parsePlan(md)});
+  for(let i=0;i<days.length;i++){prog(`Pobieram dzień ${i+1} z ${days.length}…`);const dm=await jget(base+'?data_planu='+days[i].d);t.days.push({d:days[i].d,l:days[i].l,ms:parsePlan(dm)})}
+  t.days=t.days.filter(d=>d.ms.length);if(!t.days.length)throw new Error('nie znalazłem meczów w planie tego turnieju');
+  return t;
+}
 const tours=()=>lsGet('ip-tours')||[];
 function saveTour(t){const l=tours().filter(x=>x.id!==t.id);l.unshift(t);lsSet('ip-tours',l.slice(0,20))}
 const tourById=id=>tours().find(x=>x.id===id);
@@ -646,16 +672,18 @@ function renderTours(){
   const l=tours();
   $('#tlist').innerHTML=l.length?l.map(t=>`<div class="mrow"><a class="mi" href="#${new URLSearchParams({t:t.id})}"><b>${esc(t.name)}</b><small>${t.days.map(d=>esc(d.l)).join(' · ')} · ${t.days.reduce((n,d)=>n+d.ms.length,0)} meczów</small></a><button class="btn sm del" type="button" data-tdel="${esc(t.id)}">Usuń</button></div>`).join(''):'<p class="mute" style="margin-top:0">Nie masz jeszcze żadnego turnieju.</p>';
   $('#tlist').querySelectorAll('[data-tdel]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.ok){lsSet('ip-tours',tours().filter(x=>x.id!==b.dataset.tdel));renderTours()}else{b.dataset.ok=1;b.textContent='Na pewno?'}}));
-  $('#bmk').href='javascript:'+encodeURIComponent(BM.replace('__APP__',BASE));
 }
-$('#bmk').addEventListener('click',e=>{e.preventDefault();$('#homenote').textContent='Tego przycisku nie klikaj tutaj – przeciągnij go na pasek zakładek, a kliknij na stronie planu gier w kluby.org.'});
 $('#pform').addEventListener('submit',e=>{e.preventDefault();const ms=parsePlan($('#p_txt').value);if(!ms.length){$('#homenote').textContent='Nie znalazłem meczów w wklejonym tekście. Skopiuj stronę „Plan gier” na komputerze.';return}
   const name=$('#p_name').value.trim()||'Turniej',day=$('#p_day').value.trim()||'Dzień';const id='p'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,30);
   const t=tourById(id)||{id,name,days:[]};t.days=t.days.filter(x=>x.l!==day);t.days.push({d:'',l:day,ms});saveTour(t);location.hash=new URLSearchParams({t:id}).toString()});
+$('#lform').addEventListener('submit',async e=>{e.preventDefault();const v=$('#l_url').value.trim(),btn=$('#l_btn'),nt=$('#lnote');btn.disabled=true;
+  try{const t=await fetchTour(v,msg=>nt.textContent=msg);saveTour(t);location.hash=new URLSearchParams({t:t.id}).toString()}
+  catch(err){nt.textContent='Nie udało się pobrać planu: '+(err&&err.message||err)+'. Spróbuj ponownie za chwilę albo wklej plan ręcznie.'}finally{btn.disabled=false}});
 function renderTour(){
   const q=P(),t=tourById(q.get('t'));if(!t){$('#tname').textContent='Nie ma takiego turnieju na tym urządzeniu';return}
   const di=Math.min(+q.get('d')||0,t.days.length-1),day=t.days[di],cs=courtsOf(day.ms),k=cs.includes(q.get('k'))?q.get('k'):null;
   $('#tname').textContent=t.name;
+  if(t.link&&!$('#trefresh')){$('#tname').insertAdjacentHTML('afterend','<p class="hint"><button class="btn sm" type="button" id="trefresh">Odśwież plan z kluby.org</button> <span id="trnote"></span></p>');$('#trefresh').addEventListener('click',async()=>{const b=$('#trefresh');b.disabled=true;try{const nt=await fetchTour(t.link,m=>$('#trnote').textContent=m);saveTour(nt);location.reload()}catch(e){$('#trnote').textContent='Nie udało się: '+(e.message||e);b.disabled=false}})}
   const h=(o)=>'#'+new URLSearchParams({t:t.id,...o});
   $('#tdays').innerHTML=t.days.map((d,i)=>`<a class="tab${i===di?' on':''}" href="${h({d:i})}">${esc(cap(d.l))}</a>`).join('');
   $('#tcourts').innerHTML=cs.map(c=>`<a class="tab${c===k?' on':''}" href="${h({d:di,k:c})}">Kort ${esc(c)}</a>`).join('');
