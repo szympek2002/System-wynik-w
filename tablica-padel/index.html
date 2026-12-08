@@ -61,6 +61,7 @@ button,input{font:inherit}
 #tv::before{content:"";position:absolute;inset:8vh 6vw;border:2px solid #ffffff0d;border-radius:6px;background:linear-gradient(#ffffff0d,#ffffff0d) center/2px 100% no-repeat,linear-gradient(#ffffff0d,#ffffff0d) center 50%/100% 2px no-repeat;pointer-events:none}
 #stage{position:relative;font-size:min(4.2vw,7.5vh)}
 #tv #twu{z-index:2}
+#tv .tst{position:absolute;inset:0;display:grid;place-items:center;font-size:min(2.3vw,3.7vh);opacity:0;transform:scale(.96);transition:opacity .45s,transform .45s;pointer-events:none;z-index:3}#tv .tst.show{opacity:1;transform:none}
 #tv .cob{font-size:clamp(16px,min(2.9vw,5.1vh),84px);z-index:2}
 .cob .wn{display:flex;align-items:center;gap:.25em}.cob .cn{flex:1;padding-right:.6em}
 .cob .cg{width:1.4em;text-align:center;color:#8c8c8c;font-weight:700;font-style:normal}.cob .cg.cur{color:#0a0a0a;background:var(--ball);border-radius:.12em;padding:.06em 0}
@@ -191,7 +192,7 @@ ol.st{margin:8px 0 0;padding-left:20px;color:var(--mute);font-size:14px}ol.st li
 #homenote:empty{display:none}
 </style></head><body class="home">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="dots" viewBox="10 8 202 286"><g fill="#c2ff00"><circle cx="122" cy="35" r="25"/><circle cx="185" cy="35" r="25"/><circle cx="47" cy="113" r="25"/><circle cx="110" cy="113" r="25"/><circle cx="173" cy="113" r="25"/><circle cx="37" cy="190" r="25"/><circle cx="100" cy="190" r="25"/><circle cx="163" cy="190" r="25"/><circle cx="90" cy="267" r="25"/><circle cx="153" cy="267" r="25"/></g></symbol></svg>
-<main id="tv" class="v"><div class="tvwrap"><div id="stage"><div class="sbw"><div class="sbh"></div><div class="bpw"><div class="bp"><span class="bpk">Break point</span></div></div></div></div></div><div class="wub cob" id="cob"></div><div class="wub" id="twu"></div><p class="tvnote" id="tvnote"></p></main>
+<main id="tv" class="v"><div class="tvwrap"><div id="stage"><div class="sbw"><div class="sbh"></div><div class="bpw"><div class="bp"><span class="bpk">Break point</span></div></div></div></div></div><div class="wub cob" id="cob"></div><div class="tst" id="tst"></div><div class="wub" id="twu"></div><p class="tvnote" id="tvnote"></p></main>
 <button id="fs" type="button">Pełny ekran</button>
 <main id="wu" class="v"><div class="wub" id="wub"><div class="wt"><span class="wr" id="wur"></span><span class="ww">Rozgrzewka · mecz zaraz się zacznie</span></div><div class="wm"><div class="wn" id="wun0"></div><div class="wn" id="wun1"></div></div><div class="we" id="wue"></div></div><p class="tvnote" id="wunote"></p></main>
 <main id="stv" class="v" style="position:relative"><div id="sbox"></div><p class="tvnote" id="stvnote"></p></main>
@@ -204,7 +205,8 @@ ol.st{margin:8px 0 0;padding-left:20px;color:var(--mute);font-size:14px}ol.st li
 <button class="big b" type="button" data-t="1"><span>Punkt dla</span><b id="bn1">Para B</b></button>
 </div>
 <div class="cobox" id="wubox" hidden><span>Na transmisji widać pasek rozgrzewki.<b>Czy rozgrzewka dobiegła końca?</b></span><button class="btn pri" type="button" id="wuyes">Tak – pokaż tablicę wyników 0:0</button></div>
-<div class="cobox" id="cobox" hidden><span>Przerwa – zmiana stron. Na transmisji widać duży panel z wynikiem.<b>Czy zawodnicy są już na korcie?</b></span><button class="btn pri" type="button" id="coyes">Tak – pokaż tablicę wyników</button></div>
+<div class="cobox" id="finbox" hidden><span>Mecz zakończony. Na transmisji widać panel z wynikiem końcowym.</span><button class="btn" type="button" id="finst">Pokaż statystyki meczu</button></div>
+<div class="cobox" id="cobox" hidden><span><i id="cotxt">Przerwa – zmiana stron.</i> Na transmisji widać duży panel z wynikiem.<b>Czy zawodnicy są już na korcie?</b></span><button class="btn" type="button" id="cost" hidden>Pokaż statystyki seta</button><button class="btn pri" type="button" id="coyes">Tak – pokaż tablicę wyników</button></div>
 <div class="tools">
 <button class="btn" type="button" id="undo">Cofnij ostatnią akcję</button>
 <button class="btn" type="button" id="swap">Zmień serwującego</button>
@@ -273,7 +275,7 @@ ol.st{margin:8px 0 0;padding-left:20px;color:var(--mute);font-size:14px}ol.st li
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PTS=['0','15','30','40','AD'];
-const fresh=o=>({wuOff:false,coAck:'',plan:o?.plan??null,planDay:o?.planDay??'',code:'',title:o?.title??'Turniej InterPadel · Kort 1',round:o?.round??'',teams:o?.teams??[{n:'Para A',p:''},{n:'Para B',p:''}],gold:o?.gold??false,star:o?.star??false,dc:0,lg:'',ls:'',stb:o?.stb??true,hideb:o?.hideb??true,sets:[{g:[0,0],t:null}],p:[0,0],srv:0,tbf:0,win:null,start:null,end:null});
+const fresh=o=>({wuOff:false,coAck:'',stShow:'',plan:o?.plan??null,planDay:o?.planDay??'',code:'',title:o?.title??'Turniej InterPadel · Kort 1',round:o?.round??'',teams:o?.teams??[{n:'Para A',p:''},{n:'Para B',p:''}],gold:o?.gold??false,star:o?.star??false,dc:0,lg:'',ls:'',stb:o?.stb??true,hideb:o?.hideb??true,sets:[{g:[0,0],t:null}],p:[0,0],srv:0,tbf:0,win:null,start:null,end:null});
 let st=fresh(),hist=[],canW=false,ready=false,filled=false,prevPt=['',''];
 const P=()=>new URLSearchParams(location.hash.slice(1));
 const SETV={set1:0,set2:1,set3:2};
@@ -332,18 +334,21 @@ function bpoint(s){
 }
 function wuHTML(s){return`<div class="wt">${s.round?`<span class="wr">${esc(s.round)}</span>`:''}<span class="ww">Rozgrzewka · mecz zaraz się zacznie</span></div><div class="wm"><div class="wn">${nameR(s,0)}</div><div class="wn">${nameR(s,1)}</div></div>${s.title?`<div class="we"><svg aria-hidden="true"><use href="#dots"/></svg><span>${esc(s.title)}</span></div>`:''}`}
 const wuOn=s=>ready&&s.hideb!==false&&!s.start&&s.win==null&&!s.wuOff;
+const setEnd=s=>s.sets.length>1&&cur(s).g[0]+cur(s).g[1]===0&&s.p[0]+s.p[1]===0&&s.win==null;
+function stView(s){if(!ready)return null;if(s.win!=null)return s.stShow==='match'?'match':null;if(changeover(s)&&setEnd(s)&&s.stShow===coKey(s))return s.sets.length-2;return null}
 const coKey=s=>s.sets.length+':'+cur(s).g.join('-');
 function changeover(s){
   if(s.win!=null||!s.start||mode(s)!=='n'||s.p[0]+s.p[1]!==0||s.coAck===coKey(s))return false;
   const c=cur(s),tot=c.g[0]+c.g[1];if(tot%2===1)return true;
-  if(tot===0&&s.sets.length>1){const pv=s.sets[s.sets.length-2];return(pv.g[0]+pv.g[1])%2===1||!!pv.t}
+  if(tot===0&&s.sets.length>1)return true;
   return false;
 }
 const evBar=s=>s.title?`<div class="we"><svg aria-hidden="true"><use href="#dots"/></svg><span>${esc(s.title)}</span></div>`:'';
 function coHTML(s){
   const n=s.sets.length,c=cur(s),newSet=c.g[0]+c.g[1]===0&&n>1;
   const rows=[0,1].map(t=>`<div class="wn"><span class="cn">${nameR(s,t)}</span>${s.sets.map((x,i)=>{const isS=s.stb&&i===2;const v=isS?(x.t?x.t[t]:''):x.g[t];if(newSet&&i===n-1)return'';return`<span class="cg${i===(newSet?n-2:n-1)?' cur':''}">${v}</span>`}).join('')}</div>`).join('');
-  return`<div class="wt"><span class="wr">${esc(newSet?'Koniec seta '+(n-1):'Set '+n)}</span><span class="ww">Zmiana stron</span></div><div class="wm">${rows}</div>${evBar(s)}`;
+  const pv=newSet?s.sets[n-2]:null,swap=!newSet||(pv.g[0]+pv.g[1])%2===1||!!pv.t;
+  return`<div class="wt"><span class="wr">${esc(newSet?'Koniec seta '+(n-1):'Set '+n)}</span><span class="ww">${swap?'Zmiana stron':'Przerwa'}</span></div><div class="wm">${rows}</div>${evBar(s)}`;
 }
 function finHTML(s){
   const rows=[0,1].map(t=>`<div class="wn"><span class="cn">${nameR(s,t)}</span>${s.sets.map((x,i)=>{const isS=s.stb&&i===2;const v=isS?(x.t?x.t[t]:''):x.g[t];const o=isS?(x.t?x.t[1-t]:0):x.g[1-t];return`<span class="cg${v>o?' cur':''}">${v}</span>`}).join('')}</div>`).join('');
@@ -387,7 +392,7 @@ function render(){
   const now=st.win==null?[ptxt(st,0),ptxt(st,1)]:['',''];
   box.querySelectorAll('.pt[data-i]').forEach(e=>{const i=+e.dataset.i;if(prevPt[i]!==''&&prevPt[i]!==now[i])e.classList.add('pop')});
   prevPt=now;
-  if(v==='tv'){const wu=wuOn(st),fin=ready&&st.win!=null,pre=!ready||wu,co=!pre&&!fin&&changeover(st);$('#stage').classList.toggle('pre',pre||co||fin);if(co||fin)$('#cob').innerHTML=fin?finHTML(st):coHTML(st);$('#cob').classList.toggle('show',co||fin);if(wu)$('#twu').innerHTML=wuHTML(st);$('#twu').classList.toggle('show',wu);fit()}
+  if(v==='tv'){const sv=stView(st),wu=wuOn(st),fin=ready&&st.win!=null&&sv==null,pre=!ready||wu,co=!pre&&!fin&&sv==null&&changeover(st);$('#stage').classList.toggle('pre',pre||co||fin||sv!=null);if(co||fin)$('#cob').innerHTML=fin?finHTML(st):coHTML(st);$('#cob').classList.toggle('show',co||fin);if(sv!=null)$('#tst').innerHTML=statsHTML(st,sv==='match'?null:sv);$('#tst').classList.toggle('show',sv!=null);if(wu)$('#twu').innerHTML=wuHTML(st);$('#twu').classList.toggle('show',wu);fit()}
   if(v==='ref'){
     $('#bn0').textContent=name(st,0);$('#bn1').textContent=name(st,1);
     const off=!canW;
@@ -395,7 +400,9 @@ function render(){
     $('#undo').disabled=off||!hist.length;$('#swap').disabled=off||st.win!=null;$('#newm').disabled=off;
     if(!filled&&ready)fill();
     renderPlan();
-    $('#cobox').hidden=!(canW&&changeover(st));$('#wubox').hidden=!(canW&&wuOn(st));
+    {const co=canW&&changeover(st),ns=co&&setEnd(st);$('#cobox').hidden=!co;
+     if(co){$('#cotxt').textContent=ns?`Koniec ${st.sets.length-1}. seta.`:'Przerwa – zmiana stron.';$('#cost').hidden=!ns;$('#cost').textContent=st.stShow===coKey(st)?'Ukryj statystyki':`Pokaż statystyki ${st.sets.length-1}. seta`}
+     $('#finbox').hidden=!(canW&&st.win!=null);$('#finst').textContent=st.stShow==='match'?'Ukryj statystyki':'Pokaż statystyki meczu'}$('#wubox').hidden=!(canW&&wuOn(st));
   }
 }
 function stats(s,si){
@@ -466,7 +473,7 @@ function fill(){filled=true;$('#f_title').value=st.title;$('#f_round').value=st.
 function note(msg){$('#wunote').textContent=msg;$('#tvnote').textContent=msg;$('#stvnote').textContent=msg;$('#refnote').textContent=msg}
 
 /* ---------- synchronizacja: MQTT po WebSocket + podpis ECDSA ---------- */
-const APPV=12;
+const APPV=13;
 function selfUpdate(){let last=0;try{last=+sessionStorage.getItem('ip-upd')||0}catch(e){}if(Date.now()-last<120000)return;try{sessionStorage.setItem('ip-upd',Date.now())}catch(e){}
   const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).finally(()=>setTimeout(go,800));else go()}
 const DEF_BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'];
@@ -609,7 +616,9 @@ function act(f){if(!canW)return;try{const s=JSON.parse(JSON.stringify(st));hist=
 function undo(){if(!canW||!hist.length)return;try{hist=hist.slice();st=JSON.parse(hist.pop());render();publish()}catch(e){note('Błąd: '+(e&&e.message||e))}}
 document.querySelectorAll('.big').forEach(b=>b.addEventListener('click',()=>act(s=>point(s,+b.dataset.t))));
 $('#undo').addEventListener('click',undo);
-$('#coyes').addEventListener('click',()=>act(s=>{s.coAck=coKey(s)}));
+$('#coyes').addEventListener('click',()=>act(s=>{s.coAck=coKey(s);s.stShow=''}));
+$('#cost').addEventListener('click',()=>act(s=>{s.stShow=s.stShow===coKey(s)?'':coKey(s)}));
+$('#finst').addEventListener('click',()=>act(s=>{s.stShow=s.stShow==='match'?'':'match'}));
 $('#wuyes').addEventListener('click',()=>act(s=>{s.wuOff=true}));
 $('#swap').addEventListener('click',()=>act(s=>{s.srv=1-s.srv}));
 $('#newm').addEventListener('click',()=>{$('#cfm').hidden=false;$('#yes').focus()});
